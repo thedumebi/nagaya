@@ -131,7 +131,7 @@ export const routeSchema = z.object({
   kind: z.enum(['proxy', 'static', 'redirect']),
   upstream: z.string().nullable(), // container:port, for proxy
   staticDir: z.string().nullable(), // directory under static/, for static
-  redirectTo: z.string().nullable(), // apex domain, for redirect
+  redirectTo: z.string().nullable(), // hostname to redirect to, for redirect
 })
 export type Route = z.infer<typeof routeSchema>
 

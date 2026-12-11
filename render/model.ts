@@ -118,7 +118,21 @@ export function buildModel(registry: Registry): Model {
         // ── routes and their DNS records ──
         for (const [label, target] of Object.entries(site.routes)) {
           const host = fullHostname(labelFor(label), appConfig.domain)
-          if (target === 'static') {
+          const redirectMatch = /^redirect:(.+)$/.exec(target)
+          if (redirectMatch) {
+            // "nihongo: redirect:go" → nihongo.<domain> permanently redirects to
+            // go.<domain>. The target must be another route of this site that
+            // serves something, so a redirect can never chain or loop.
+            const targetLabel = redirectMatch[1]!
+            const targetRoute = site.routes[targetLabel]
+            if (targetRoute === undefined)
+              fail(location, `route "${label}: ${target}" redirects to "${targetLabel}", which is not a route of this site`)
+            if (targetLabel === label || targetRoute.startsWith('redirect:'))
+              fail(location, `route "${label}: ${target}" must redirect to a route that serves something, not to another redirect`)
+            const redirectTo = fullHostname(labelFor(targetLabel), appConfig.domain)
+            routes.push({ host, zone: appConfig.domain, variant, project: null, kind: 'redirect', upstream: null, staticDir: null, redirectTo })
+          }
+          else if (target === 'static') {
             if (!site.static)
               fail(location, `route "${label}: static" but the site has no static: directory`)
             routes.push({ host, zone: appConfig.domain, variant, project: null, kind: 'static', upstream: null, staticDir: site.static, redirectTo: null })
@@ -126,7 +140,7 @@ export function buildModel(registry: Registry): Model {
           else {
             const targetMatch = /^([a-z][a-z0-9-]*):(\d+)$/.exec(target)
             if (!targetMatch)
-              fail(location, `route "${label}: ${target}" must be <service>:<port> or "static"`)
+              fail(location, `route "${label}: ${target}" must be <service>:<port>, "static" or redirect:<label>`)
             const [, serviceKey, port] = targetMatch as unknown as [string, string, string]
             const targetService = site.services?.[serviceKey] ?? fail(location, `route "${label}" targets unknown service "${serviceKey}"`)
             if (targetService.port !== Number(port))

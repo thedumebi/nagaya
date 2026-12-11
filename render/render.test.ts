@@ -232,3 +232,19 @@ test('a site that joins another site\'s network needs it; others need nothing', 
   assert.deepEqual(needsOf('ofuma-main-stg'), [])
   assert.deepEqual(needsOf('futari-dmb'), [])
 })
+
+test('a route can redirect to another route of its site, keeping the path', () => {
+  const model = loadModel(SITES_YAML.replace('nihongo: frontend:8080 }', 'nihongo: "redirect:go" }'))
+  const redirect = model.routes.find(route => route.host === 'nihongo.futari.live')!
+  assert.equal(redirect.kind, 'redirect')
+  assert.equal(redirect.redirectTo, 'go.futari.live')
+  const caddyfile = renderAll(model, CLOUDFLARE_RANGES).get('generated/caddy/Caddyfile')!
+  assert.match(caddyfile, /nihongo\.futari\.live \{\n\timport tls_futari_live\n\tredir https:\/\/go\.futari\.live\{uri\} permanent\n\}/)
+  assert.ok(model.zones.find(zone => zone.domain === 'futari.live')!.records.some(record => record.key === 'A nihongo.futari.live'))
+})
+
+test('a redirect to a missing route, or to another redirect, is an error', () => {
+  assert.throws(loadEdited(sitesYaml => sitesYaml.replace('nihongo: frontend:8080 }', 'nihongo: "redirect:gone" }')), /not a route of this site/)
+  assert.throws(loadEdited(sitesYaml => sitesYaml.replace('go: frontend:8080, nihongo: frontend:8080 }', 'go: "redirect:nihongo", nihongo: "redirect:go" }')), /not to another redirect/)
+  assert.throws(loadEdited(sitesYaml => sitesYaml.replace('nihongo: frontend:8080 }', 'nihongo: "redirect:nihongo" }')), /not to another redirect/)
+})

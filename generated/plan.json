@@ -547,6 +547,12 @@
       "kind": "proxy"
     },
     {
+      "host": "go.futari.live",
+      "project": "futari-nihongo",
+      "variant": "prod",
+      "kind": "proxy"
+    },
+    {
       "host": "nihongo.futari.live",
       "project": "futari-nihongo",
       "variant": "prod",
