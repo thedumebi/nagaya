@@ -554,9 +554,9 @@
     },
     {
       "host": "nihongo.futari.live",
-      "project": "futari-nihongo",
+      "project": null,
       "variant": "prod",
-      "kind": "proxy"
+      "kind": "redirect"
     },
     {
       "host": "ofuma.ai",
