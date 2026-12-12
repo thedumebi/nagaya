@@ -234,7 +234,7 @@ test('a site that joins another site\'s network needs it; others need nothing', 
 })
 
 test('a route can redirect to another route of its site, keeping the path', () => {
-  const model = loadModel(SITES_YAML.replace('nihongo: frontend:8080 }', 'nihongo: "redirect:go" }'))
+  const model = loadModel(SITES_YAML)
   const redirect = model.routes.find(route => route.host === 'nihongo.futari.live')!
   assert.equal(redirect.kind, 'redirect')
   assert.equal(redirect.redirectTo, 'go.futari.live')
@@ -244,7 +244,7 @@ test('a route can redirect to another route of its site, keeping the path', () =
 })
 
 test('a redirect to a missing route, or to another redirect, is an error', () => {
-  assert.throws(loadEdited(sitesYaml => sitesYaml.replace('nihongo: frontend:8080 }', 'nihongo: "redirect:gone" }')), /not a route of this site/)
-  assert.throws(loadEdited(sitesYaml => sitesYaml.replace('go: frontend:8080, nihongo: frontend:8080 }', 'go: "redirect:nihongo", nihongo: "redirect:go" }')), /not to another redirect/)
-  assert.throws(loadEdited(sitesYaml => sitesYaml.replace('nihongo: frontend:8080 }', 'nihongo: "redirect:nihongo" }')), /not to another redirect/)
+  assert.throws(loadEdited(sitesYaml => sitesYaml.replace('nihongo: "redirect:go" }', 'nihongo: "redirect:gone" }')), /not a route of this site/)
+  assert.throws(loadEdited(sitesYaml => sitesYaml.replace('go: frontend:8080, nihongo: "redirect:go" }', 'go: "redirect:nihongo", nihongo: "redirect:go" }')), /not to another redirect/)
+  assert.throws(loadEdited(sitesYaml => sitesYaml.replace('nihongo: "redirect:go" }', 'nihongo: "redirect:nihongo" }')), /not to another redirect/)
 })

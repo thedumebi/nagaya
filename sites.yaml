@@ -213,9 +213,9 @@ apps:
             port: 8080
             mem: 64m
             depends_on: [backend]          # its nginx proxies /api to backend
-        # go.futari.live is the app's address. nihongo.futari.live serves it
-        # too until the app's env says go; then it becomes "redirect:go".
-        routes: { go: frontend:8080, nihongo: frontend:8080 }
+        # go.futari.live is the app's address; nihongo.futari.live, its old
+        # one, permanently redirects there with the path and query kept.
+        routes: { go: frontend:8080, nihongo: "redirect:go" }
         cron:
           - name: reminders
             at: "*/15 * * * *"
