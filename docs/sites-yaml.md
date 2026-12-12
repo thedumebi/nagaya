@@ -491,7 +491,7 @@ sites:
 | `origin`, `stg_origin`, `postgres`, `redis`, `database`, `stg` | As in [defaults](#defaults); a site's own value wins. |
 | `services` | The site's containers ([below](#services)). |
 | `static` | Instead of services: a directory under `static/` that Caddy serves directly. No container, no image. The futari.live landing page is one. |
-| `routes` | **Subdomain label → `service:port`**, or `static`. `"@"` is the domain itself. Each route becomes a Caddy block and a DNS record. The port must match the service's `port`, or render fails. |
+| `routes` | **Subdomain label → `service:port`**, `static`, or `redirect:<label>`. `"@"` is the domain itself. Each route becomes a Caddy block and a DNS record. The port must match the service's `port`, or render fails. `redirect:<label>` permanently redirects to another route of the same site, keeping the path and query (`nihongo: redirect:go` sends `nihongo.futari.live/x?y` to `go.futari.live/x?y`); on a staging copy it redirects to the target's staging host. |
 | `www` | `redirect` adds `www.<domain>` with a permanent redirect to the apex. Needs a `"@"` route. |
 | `network` | Join another site's network instead of getting your own. `doca` sets `network: main` because doca-api calls `http://backend:3004`. Both sites must have the same `stg` setting. |
 | `cron` | Scheduled HTTP calls into a service ([below](#cron)). |
@@ -754,6 +754,7 @@ laptop or in the PR, rather than on the box. It refuses:
   - a CNAME sharing a name with another record;
   - a site pointed at an origin whose `ip` is still `null`;
   - `www: redirect` on a site with no `"@"` route.
+  - a `redirect:<label>` route whose label is not a route of the same site, or is itself a redirect.
 - **Containers and data:**
   - two containers claiming the same alias on one network (Docker would pick between them at random);
   - a `depends_on` naming anything but another service of the same site;

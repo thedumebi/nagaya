@@ -61,6 +61,14 @@ abm.futari.live {
 	}
 }
 
+go.futari.live {
+	import tls_futari_live
+	encode zstd gzip
+	reverse_proxy futari-nihongo-frontend:8080 {
+		import proxy_headers
+	}
+}
+
 nihongo.futari.live {
 	import tls_futari_live
 	encode zstd gzip

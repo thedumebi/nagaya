@@ -140,6 +140,12 @@ apps:
       - { type: CNAME, name: brevo2._domainkey.dmb,     content: b2.dmb-futari-live.dkim.brevo.com }
       - { type: CNAME, name: brevo1._domainkey.nihongo, content: b1.nihongo-futari-live.dkim.brevo.com }
       - { type: CNAME, name: brevo2._domainkey.nihongo, content: b2.nihongo-futari-live.dkim.brevo.com }
+      # go.futari.live replaces nihongo.futari.live; hello@go.futari.live is
+      # the sender verified in Brevo. Keep nihongo's keys until nothing sends
+      # as hello@nihongo.futari.live any more.
+      - { type: TXT,   name: go,                content: "brevo-code:62e1beaf74d1c667fbd94fb569524f7f" }
+      - { type: CNAME, name: brevo1._domainkey.go,      content: b1.go-futari-live.dkim.brevo.com }
+      - { type: CNAME, name: brevo2._domainkey.go,      content: b2.go-futari-live.dkim.brevo.com }
 
     sites:
       root:
@@ -207,7 +213,9 @@ apps:
             port: 8080
             mem: 64m
             depends_on: [backend]          # its nginx proxies /api to backend
-        routes: { nihongo: frontend:8080 }
+        # go.futari.live is the app's address. nihongo.futari.live serves it
+        # too until the app's env says go; then it becomes "redirect:go".
+        routes: { go: frontend:8080, nihongo: frontend:8080 }
         cron:
           - name: reminders
             at: "*/15 * * * *"
