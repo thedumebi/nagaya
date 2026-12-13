@@ -2708,7 +2708,7 @@ minutes). It logs one line per run to `logs/alerts-memory.log` and emails
 | Check | Default threshold | Measured from |
 |---|---|---|
 | Available memory | below **400 MB** | `/proc/meminfo` MemAvailable |
-| Swap activity | **100 pages/s** (~400 KB/s) in + out, averaged since the last run | `/proc/vmstat` pswpin + pswpout deltas |
+| Swap activity | **100 pages/s** (~400 KB/s) in + out, averaged since the last run, **two runs in a row** | `/proc/vmstat` pswpin + pswpout deltas |
 | Memory pressure | tasks stalled **>10%** of the last 5 min | `/proc/pressure/memory` some avg300 |
 | OOM kills | **any** new one | `/proc/vmstat` oom_kill delta |
 | Disk | **85%** of `/` | `df` |

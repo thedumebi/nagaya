@@ -38,7 +38,7 @@ services:
     volumes:
       - pg-main-data:/var/lib/postgresql
     shm_size: 128m
-    mem_limit: 768m
+    mem_limit: 1g
     stop_grace_period: 60s
     healthcheck:
       test:

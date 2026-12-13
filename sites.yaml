@@ -35,7 +35,10 @@ resources:
       shared_buffers: 256MB
       max_connections: 100
       tunnel_port: 5432                    # on the box's 127.0.0.1 only, for an SSH tunnel from the laptop
-      mem: 768m
+      # shared_buffers and the page cache of every database both count against
+      # this cap. At 768m a bulk content load filled it and the kernel swapped
+      # shared_buffers out with ~2 GB free (the 2026-12-13 swap alerts).
+      mem: 1g
 
   redis:
     redis-futari:                          # rate-limit counters for the futari sites
@@ -82,7 +85,7 @@ alerts:
       repeat_hours: 6
       thresholds:
         mem_available_mb: 400            # alert when available memory drops below 400 MB
-        swap_pages_per_sec: 100          # alert at 100 pages/s swapped in+out (1 page = 4 KB, so ~400 KB/s), averaged since the last run
+        swap_pages_per_sec: 100          # alert at 100 pages/s swapped in+out (1 page = 4 KB, so ~400 KB/s), averaged since the last run, two runs in a row
         psi_some_avg300: 10              # alert when processes waited on memory >10% of the last 5 min
         disk_used_pct: 85                # alert when the root disk is 85% full
     # Cloudflare's published IP ranges vs render/cloudflare-ips.json, which the

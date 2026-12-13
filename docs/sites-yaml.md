@@ -243,7 +243,7 @@ Each run logs one line and emails when a threshold is crossed:
 | Threshold | Alerts when |
 |---|---|
 | `mem_available_mb` | MemAvailable drops below it |
-| `swap_pages_per_sec` | pages swapped in + out per second, averaged since the previous run, reach it. A page is 4 KB, so 100 is about 400 KB/s. This is swap **activity**; swap merely *in use* is not a problem |
+| `swap_pages_per_sec` | pages swapped in + out per second, averaged since the previous run, reach it **two runs in a row** (a single burst clears by itself). A page is 4 KB, so 100 is about 400 KB/s. This is swap **activity**; swap merely *in use* is not a problem |
 | `psi_some_avg300` | some task was stalled on memory for at least this % of the last 5 minutes |
 | `disk_used_pct` | `/` is at least this full |
 | *(always on)* | the kernel OOM-killed anything since the previous run |

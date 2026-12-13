@@ -966,7 +966,9 @@ cmd_alerts() { # <check>|--test
 # and emails when a condition starts, every repeatHours while it lasts, and
 # once when it clears. Swap is judged by ACTIVITY (pages moved in and out per
 # second since the last run), not by how much swap is in use: idle pages
-# parked in swap are harmless, constant paging is not.
+# parked in swap are harmless, constant paging is not. It fires only when two
+# intervals in a row reach the threshold: one burst (a bulk load filling a
+# container's cap) clears by itself, sustained paging is what needs a person.
 check_memory() {
   [[ "$(plan '.alerts.checks.memory != null')" == true ]] || die "sites.yaml has no alerts.checks.memory"
   mkdir -p "$ALERTS_DIR"
@@ -992,14 +994,17 @@ check_memory() {
 
   # The kernel's counters only ever grow; the rate is the change since the
   # previous run, divided by the seconds in between.
-  local swap_rate=0 previous_oom_kills="$oom_kills"
+  # The fifth field, the previous interval's rate, is absent in a file written
+  # before it existed; that reads as 0.
+  local swap_rate=0 previous_swap_rate=0 previous_oom_kills="$oom_kills"
   if [[ -f "$ALERTS_DIR/last" ]]; then
     local previous_time previous_swap_in previous_swap_out
-    read -r previous_time previous_swap_in previous_swap_out previous_oom_kills < "$ALERTS_DIR/last"
+    read -r previous_time previous_swap_in previous_swap_out previous_oom_kills previous_swap_rate < "$ALERTS_DIR/last"
+    previous_swap_rate="${previous_swap_rate:-0}"
     (( now > previous_time )) \
       && swap_rate=$(( ((swap_in_pages - previous_swap_in) + (swap_out_pages - previous_swap_out)) / (now - previous_time) ))
   fi
-  echo "$now $swap_in_pages $swap_out_pages $oom_kills" > "$ALERTS_DIR/last"
+  echo "$now $swap_in_pages $swap_out_pages $oom_kills $swap_rate" > "$ALERTS_DIR/last"
 
   printf '%s available=%sMB swap_used=%sMB swap_rate=%s/s pressure300=%s disk=%s%% oom_kills=%s\n' \
     "$(date -u +%FT%TZ)" "$available_mb" "$swap_used_mb" "$swap_rate" "$memory_pressure" "$disk_used" "$oom_kills"
@@ -1007,7 +1012,7 @@ check_memory() {
   # ── compare ── each check: name | is firing (1/0) | description
   local checks=(
     "memory|$(( available_mb < memory_threshold_mb ))|Available memory is ${available_mb} MB (alert below ${memory_threshold_mb} MB)."
-    "swap|$(( swap_rate >= swap_threshold ))|Swapping ${swap_rate} pages/s over the last interval (alert at ${swap_threshold}); ${swap_used_mb} MB of swap in use."
+    "swap|$(( swap_rate >= swap_threshold && previous_swap_rate >= swap_threshold ))|Swapping ${swap_rate} pages/s over the last interval and ${previous_swap_rate} the one before (alert when both reach ${swap_threshold}); ${swap_used_mb} MB of swap in use."
     "pressure|$(awk -v measured="$memory_pressure" -v limit="$pressure_threshold" 'BEGIN { print (measured + 0 >= limit + 0) ? 1 : 0 }')|Tasks were stalled waiting for memory ${memory_pressure}% of the last 5 minutes (alert at ${pressure_threshold}%)."
     "disk|$(( disk_used >= disk_threshold ))|The root disk is ${disk_used}% full (alert at ${disk_threshold}%)."
   )
